@@ -12,7 +12,7 @@
 - [ ] `-ini:...:bEnableToolSearch=False` 能否在单次运行中关闭 Tool Search
 - [x] `BlockedNames` 生效：`python_scripting`、ShellToolset、FileSystemToolset、MCPClientToolset 整个从清单中消失；`Engine.ConsoleSubsystem` 只剩 Get/Search/SetCVar，`RunConsoleCommand` 被隐藏；`SourceControlHelpers` 的 Submit*/Revert*/Delete*/PushBranch/MergeBranch 被隐藏
 - [x] 决定（2026-12-13）：`Sync`、`CheckOut`、`SwitchBranch` 也加入拦截（三处：McpLab、团队 ini 片段、Claude Code policy）
-- [ ] 重启编辑器后确认这三个工具从 `SourceControl.SourceControlHelpers` 中消失，并且 `GetCheckedOutAssets` 没有被误伤
+- [x] 重启后确认：Sync / CheckOut / SwitchBranch / SubmitChangelist 已隐藏；`GetCheckedOutAssets`、`QueryHistory` 仍可见（该 toolset 剩 31 个工具）
 - [ ] 仍可见、待评估：`RestoreAsLatest`、`Resolve*`、`MoveFilesToChangelist`、`CreateBranch`、`RestoreBranch`
 - [x] 项目 Skill 通过 MCP 分发：`ToolsetRegistry.AgentSkillToolset.ListSkills` 返回 `/Skills/Project/mcplab-conventions`（共 34 个 skill 路径）
 - [x] 冒烟测试：`unreal-mcp 5.9.0-0`，协商出的协议是 2025-11-25，capabilities = resources + tools，4 个元工具
@@ -23,4 +23,5 @@
 ## 实测中发现的其他事情
 
 - 编辑器首次启动时往 `examples/McpLab/Config/DefaultEngine.ini` 写入了 `AndroidFileServerRuntimeSettings`，**包括一个 `SecurityToken`**。不要把它提交到共享仓库；团队项目里要在评审 `Config/` 改动时注意这类自动写入。
-- 首次启动的着色器编译约 18 分钟（16 逻辑核）。
+- 首次启动的着色器编译约 18 分钟（16 逻辑核）；第二次启动约 2 分钟。
+- 关闭编辑器时卡在退出流程（日志停在 `LogNFORDenoise ... shutting down`，CPU 为 0，等了 3 分钟以上），只能强制结束。退出前有一个往 datarouter.ol.epicgames.com 的分析请求没完成，可能有关，未确认。
