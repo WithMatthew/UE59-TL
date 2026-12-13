@@ -11,7 +11,9 @@
 - [ ] `spawn_point_light` 能否 Undo（需要在编辑器里手动按 Ctrl+Z 确认）
 - [ ] `-ini:...:bEnableToolSearch=False` 能否在单次运行中关闭 Tool Search
 - [x] `BlockedNames` 生效：`python_scripting`、ShellToolset、FileSystemToolset、MCPClientToolset 整个从清单中消失；`Engine.ConsoleSubsystem` 只剩 Get/Search/SetCVar，`RunConsoleCommand` 被隐藏；`SourceControlHelpers` 的 Submit*/Revert*/Delete*/PushBranch/MergeBranch 被隐藏
-- [ ] ⚠️ `SourceControlHelpers` 仍可见的“有破坏性”工具：`Sync`、`CheckOut`、`SwitchBranch`、`RestoreAsLatest`、`Resolve*`、`MoveFilesToChangelist` → 团队模板要不要也拦，需要决定
+- [x] 决定（2026-12-13）：`Sync`、`CheckOut`、`SwitchBranch` 也加入拦截（三处：McpLab、团队 ini 片段、Claude Code policy）
+- [ ] 重启编辑器后确认这三个工具从 `SourceControl.SourceControlHelpers` 中消失，并且 `GetCheckedOutAssets` 没有被误伤
+- [ ] 仍可见、待评估：`RestoreAsLatest`、`Resolve*`、`MoveFilesToChangelist`、`CreateBranch`、`RestoreBranch`
 - [x] 项目 Skill 通过 MCP 分发：`ToolsetRegistry.AgentSkillToolset.ListSkills` 返回 `/Skills/Project/mcplab-conventions`（共 34 个 skill 路径）
 - [x] 冒烟测试：`unreal-mcp 5.9.0-0`，协商出的协议是 2025-11-25，capabilities = resources + tools，4 个元工具
 - [ ] Claude Code：工具名形式 `mcp__unreal-mcp__call_tool`；hook 在 Windows 下的执行 shell；`$CLAUDE_PROJECT_DIR` 展开

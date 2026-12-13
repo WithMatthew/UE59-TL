@@ -40,7 +40,7 @@ L6 VCS 与评审      agent 不保存不提交；人审 diff；CI 回归
 
 模板：`examples/claude-code/ue-project-snippets/DefaultGame.ini`。设置类见 `Engine/Plugins/Experimental/ToolsetRegistry/Source/ToolsetRegistry/Public/ToolsetRegistry/ToolsetRegistrySettings.h:12-59`，匹配逻辑见 `.../Private/ToolsetRegistry/Toolset.cpp:47-82`。
 - **首选 `AllowedNames`（白名单模式，非空即生效）**：新引擎版本带来的新 toolset、新工具默认不可见，评审后再加。
-- `BlockedNames` 作为兜底（**Block 优先于 Allow**），至少包括：`python_scripting.PythonScriptingTools`、`ConsoleSubsystem.RunConsoleCommand`、`SourceControlHelpers.(Submit|Revert|Delete|PushBranch|MergeBranch)`、`ShellToolset`、`FileSystemToolset`、`MCPClientToolset`。
+- `BlockedNames` 作为兜底（**Block 优先于 Allow**），至少包括：`python_scripting.PythonScriptingTools`、`ConsoleSubsystem.RunConsoleCommand`、`SourceControlHelpers.(Submit|Revert|Delete|PushBranch|MergeBranch|Sync|CheckOut|SwitchBranch)`、`ShellToolset`、`FileSystemToolset`、`MCPClientToolset`。
 - 匹配规则：每条规则**分别**和 toolset 名、每个工具全名（`<toolset>.<tool>`）比较；普通字符串是不区分大小写的子串匹配，`/.../` 是正则。工具全名以 toolset 名开头，所以一条子串规则能同时命中 toolset 和它的工具。**白名单的正则不要锚定到 toolset 全名**（例如 `/^X\.Y$/`），否则工具全名匹配不上，整个 toolset 会被禁掉。
 - `AgentSkillBlocked/AllowedNames`：控制哪些 SKILL.md 可见。
 - `SetObjectPropertiesBlockedClasses/Properties`：给通用属性写入工具划禁区。

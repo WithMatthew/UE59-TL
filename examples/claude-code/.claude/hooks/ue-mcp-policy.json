@@ -3,7 +3,7 @@
   "deny": [
     "python_scripting\\.PythonScriptingTools\\.execute_python$",
     "ConsoleSubsystem\\.RunConsoleCommand$",
-    "SourceControlHelpers\\.(Submit|Revert|Delete|PushBranch|MergeBranch)",
+    "SourceControlHelpers\\.(Submit|Revert|Delete|PushBranch|MergeBranch|Sync|CheckOut|SwitchBranch)",
     "^ShellToolset\\.",
     "^FileSystemToolset\\.",
     "\\.DownloadUrl$",
