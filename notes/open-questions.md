@@ -23,6 +23,13 @@
 - [ ] Claude Code：`allowedMcpServers` 的 `http://127.0.0.1:*/mcp` 能否匹配
 - [ ] proxy `install --mcp-json` 的行为
 
+- [ ] （第 2 课，机制是推断，待复现）`ObjectToolset.SetProperties` 改 BP 的 CDO 后，没有调用 `MarkBlueprintAsModified`，清单 `CustomPropertyListForPostConstruction` 没有刷新，结果 PIE 实例拿不到新值，直到重新编译或重启编辑器。详见 `notes/week2.md`。是否向上游反馈？
+- [ ] （第 2 课）审计 hook 应该同时记录 PreToolUse 的决定；PostToolUse 的 response 是 task 占位内容，确认 UE 的 MCP tasks 能力和 Claude Code 是怎么交互的
+- [ ] （第 2 课）gate 改为按 `accessMode` 判断读写，不再靠工具名正则（`GetOrCreateDirectorBlueprint` 漏洞已用临时补丁修复）
+- [ ] （第 2 课）`0.0.0.0:1985`（Trace 控制端口）的运行时行为，以及团队环境要不要用 `-tracehost` 或防火墙限制它
+
+- [ ] （第 2 课）`Show-McpDecisions.ps1` 的 not-run 分类（人点了拒绝，所以没有 PostToolUse 记录）未实测
+
 ## 实测中发现的其他事情
 
 - 编辑器首次启动时往 `examples/McpLab/Config/DefaultEngine.ini` 写入了 `AndroidFileServerRuntimeSettings`，**包括一个 `SecurityToken`**。不要把它提交到共享仓库；团队项目里要在评审 `Config/` 改动时注意这类自动写入。

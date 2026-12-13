@@ -38,5 +38,4 @@ notes/           个人学习笔记（自由记录）
 
 ## 状态
 
-- 示例**尚未在本机实际运行验证**（写作时引擎正在编译）。引擎编译完成后，按
-  [docs/30-mcp/02-quickstart.md](docs/30-mcp/02-quickstart.md) 的步骤验证，并在 `notes/` 记录结果。
+- 2026-12-13 起已经在本机编译好的 5.9 编辑器上实测：第 1 课见 `notes/week1.md`，第 2 课见 `notes/week2.md`。待验证项见 `notes/open-questions.md`。

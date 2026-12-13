@@ -34,7 +34,7 @@ WinMain → LaunchWindowsStartup → GuardedMainWrapper → GuardedMain (Launch.
 
 ### Part 3：Claude Code 驱动编辑器
 - 发现类元工具：自动批准；`count_actors_by_class`：policy 放行；`spawn_point_light`：弹窗询问，批准后在编辑器里按 Ctrl+Z 能撤销。
-- 审计日志 `%LOCALAPPDATA%\ue-mcp-audit\audit.jsonl` 记下了全部调用（工具全名、耗时 100–255 ms）。
+- 审计日志 `%LOCALAPPDATA%\ue-mcp-audit\audit.jsonl` 记下了全部调用（工具全名、耗时 100–255 ms）。**更正（第 2 课）**：这个耗时不是工具执行时间，见 `week2.md` 的"治理发现"。
 - **教训**：deny 规则 `^LiveCodingToolset\.CompileLiveCoding$` 没生效，因为 C++ toolset 名是 `<Module>.<Class>` → 工具全名是 `LiveCodingToolset.LiveCodingToolset.CompileLiveCoding`。调用落到 ask 规则，只要人点了允许就会执行。
   - 名字启发式的策略很容易写错：**policy 必须用真实工具名做回归测试**（`scripts/Test-McpPolicy.ps1`）。
   - 也印证了 05 章的结论：真正的边界在引擎侧的 `BlockedNames`，客户端闸门只是治理层。
