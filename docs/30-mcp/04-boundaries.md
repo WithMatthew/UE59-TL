@@ -9,7 +9,7 @@
 | MCP 插件、ToolsetRegistry、各 Toolset 都是 **Experimental** | 各 `.uplugin` 的 `IsExperimentalVersion: true` |
 | 代码来自 UE6 开发线的固定快照（“UE6 pin”） | `Engine/Extras/AgentTools/mcp/README.md`、`Plugins/Experimental/Toolsets/UE59-DISABLED.md` |
 | 5.9 不包含的 toolset：CommonUI、CaptureManager、MetaHuman 系列、Fab、MassGameplay、CrashDiagnostics 等 | `UE59-DISABLED.md` |
-| 文档和代码不一致：`UE59-DISABLED.md` 说 CommonUIToolset 不在 `AllToolsets` 里，但 `AllToolsets.uplugin:49-52` 列了它 | 运行时用 `list_toolsets` 确认 |
+| 文档和代码不一致：`UE59-DISABLED.md` 说 CommonUIToolset 不在 `AllToolsets` 里，但 `AllToolsets.uplugin:49-52` 列了它 | **已实测：CommonUIToolset 在 `list_toolsets` 中**（2026-12-13） |
 | API 已有弃用项（`-StartModelContextProtocolServer`、`FModelContextProtocolServer::StartServer` 等） | `ModelContextProtocolServer.h:80-90` |
 
 **结论**：可以用于内部工作流和工具链，但**不要把业务逻辑强耦合到具体的工具名和 schema 上**。每次升级引擎都要跑回归测试（05 章 CI 部分）。

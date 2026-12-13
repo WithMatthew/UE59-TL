@@ -35,6 +35,15 @@ UnrealEditor.exe <McpLab.uproject> -ModelContextProtocolStartServer -ModelContex
 它调用引擎自带的 `Engine\Extras\AgentTools\mcp\mcp_smoke.py`（`wait` + `live`），依次执行 initialize → tools/list → 删除 session。
 在 Tool Search 开启（默认）的情况下，应当看到 4 个元工具：`list_toolsets / describe_toolsets / describe_tools / call_tool`。
 
+**2026-12-13 实测结果**：`PASS | server unreal-mcp 5.9.0-0 | protocol 2025-11-25 | 4 tools`。首次启动时要先编译着色器，约 18 分钟后 MCP 才起来。
+
+`mcp_smoke.py` 会截断工具返回的内容。要看完整结果，用本仓库的 `scripts/mcp_call.py`（只用标准库）：
+
+```powershell
+python -I scripts\mcp_call.py --port 8111 list_toolsets
+python -I scripts\mcp_call.py --port 8111 call_tool '{"toolset_name":"mcplab_toolset.toolsets.level_tools.McpLabLevelTools","tool_name":"count_actors_by_class","arguments":{}}'
+```
+
 ## 3. 在 Claude Code 中注册服务器，并装上闸门
 
 **推荐**：把团队模板复制进项目，不要用编辑器里的 “Generate Client Config”。

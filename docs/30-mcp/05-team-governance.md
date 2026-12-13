@@ -14,7 +14,7 @@
 | MCP 设置是 per-user | 项目里只能下发默认值，个人可以覆盖 | `ModelContextProtocolSettings.h:33` |
 | Analytics 默认开启 | 工具名以哈希形式上报给 Epic | `ModelContextProtocolAnalytics.cpp` |
 
-> 以上“默认启用链”是按插件依赖规则推断的。**第一件事**：在一台干净机器上启动编辑器，用 `list_toolsets` 拿到真实清单，存档为基线。
+> 以上“默认启用链”最初是按插件依赖规则推断的。**2026-12-13 已实测确认**：一个只启用 4 个插件的项目，编辑器日志里挂载了 AllToolsets、EditorToolset、ShellToolset、FileSystemToolset、MCPClientToolset、MediaToolset、AIAssistant；加上 `BlockedNames` 后，这些危险工具都从 `list_toolsets` 中消失（详见 `notes/open-questions.md`）。团队推广前仍应在干净的模板项目上采集一次出厂基线。
 
 ## 1. 纵深防御：六层
 
