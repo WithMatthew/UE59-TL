@@ -9,6 +9,7 @@
 | 编辑器自动启动 MCP（localhost，**无认证**） | 本机任意进程都能调用工具 | `Engine/Config/BaseEditorPerProjectUserSettings.ini:1024-1025`；01 章 |
 | `AllToolsets` 默认启用，拉进 EditorToolset（含 `execute_python`）、ShellToolset、FileSystemToolset 等 | 任意代码、命令、文件执行 | `AllToolsets.uplugin`；04 章第 5 节 |
 | accessMode 只是标注，不做强制 | 漏标的工具 = EXECUTE，而且不会被拦 | `ToolAccessMode.h`、`ToolsetDefinition.h:25-28` |
+| 引擎模块内置 toolset：`Engine.ConsoleSubsystem.RunConsoleCommand`（可执行 `py`）、`SourceControl.SourceControlHelpers.Submit*` | 关插件去不掉；可执行代码、可提交 VCS | `ConsoleSubsystem.h`、`SourceControlHelpers.h`；04 章第 5 节 |
 | Tool Search 开启 | 客户端只能看到 `call_tool` 一个入口 | `ModelContextProtocolSettings.h:82-83` |
 | MCP 设置是 per-user | 项目里只能下发默认值，个人可以覆盖 | `ModelContextProtocolSettings.h:33` |
 | Analytics 默认开启 | 工具名以哈希形式上报给 Epic | `ModelContextProtocolAnalytics.cpp` |
@@ -32,13 +33,15 @@ L6 VCS 与评审      agent 不保存不提交；人审 diff；CI 回归
 
 模板：`examples/claude-code/ue-project-snippets/uproject-plugins.fragment.json`。
 - 先关 `AllToolsets`，再逐个启用需要的 toolset。不需要 shell、文件、MCP 客户端能力的项目，直接不启用这些插件。
+- **L1 不完整**：①插件之间会互相拉入（`MediaToolset` → `FileSystemToolset`，`AnimationAssistantToolset` → `EditorToolset`）；②引擎模块本身就注册了危险工具，关插件去不掉：`Engine.ConsoleSubsystem.RunConsoleCommand`（可以执行 `py`，等于任意代码）、`SourceControl.SourceControlHelpers.SubmitChangelist/Revert/...`（可以直接提交到 Perforce）。详见 04 章第 5 节。**因此 L2 必须配。**
 - 完全不想要 MCP 的项目或分支：`{"Name":"ModelContextProtocol","Enabled":false}`。注意 `AIAssistant` 依赖它（`AIAssistant.uplugin`），要一起评估。
 
 ### L2 ToolsetRegistry 名单（项目仓库，**推荐的主控制点**）
 
-模板：`examples/claude-code/ue-project-snippets/DefaultGame.ini`。设置类见 `Engine/Plugins/Experimental/ToolsetRegistry/Source/ToolsetRegistry/Public/ToolsetRegistry/ToolsetRegistrySettings.h:12-59`。
-- `BlockedNames`：子串匹配，或用 `/regex/`；**Block 优先**。至少拦住 `python_scripting.PythonScriptingTools`、`ShellToolset`、`FileSystemToolset`。
-- `AllowedNames`：非空即进入白名单模式。大团队推荐用白名单：新引擎版本带来的新 toolset 默认不可见，评审后再加。
+模板：`examples/claude-code/ue-project-snippets/DefaultGame.ini`。设置类见 `Engine/Plugins/Experimental/ToolsetRegistry/Source/ToolsetRegistry/Public/ToolsetRegistry/ToolsetRegistrySettings.h:12-59`，匹配逻辑见 `.../Private/ToolsetRegistry/Toolset.cpp:47-82`。
+- **首选 `AllowedNames`（白名单模式，非空即生效）**：新引擎版本带来的新 toolset、新工具默认不可见，评审后再加。
+- `BlockedNames` 作为兜底（**Block 优先于 Allow**），至少包括：`python_scripting.PythonScriptingTools`、`ConsoleSubsystem.RunConsoleCommand`、`SourceControlHelpers.(Submit|Revert|Delete|PushBranch|MergeBranch)`、`ShellToolset`、`FileSystemToolset`、`MCPClientToolset`。
+- 匹配规则：每条规则**分别**和 toolset 名、每个工具全名（`<toolset>.<tool>`）比较；普通字符串是不区分大小写的子串匹配，`/.../` 是正则。工具全名以 toolset 名开头，所以一条子串规则能同时命中 toolset 和它的工具。**白名单的正则不要锚定到 toolset 全名**（例如 `/^X\.Y$/`），否则工具全名匹配不上，整个 toolset 会被禁掉。
 - `AgentSkillBlocked/AllowedNames`：控制哪些 SKILL.md 可见。
 - `SetObjectPropertiesBlockedClasses/Properties`：给通用属性写入工具划禁区。
 - 被隐藏的工具返回的错误和“工具不存在”一样（`FunctionLibraryToolset.cpp:430-436`），agent 无法探测它是否存在。
@@ -53,7 +56,7 @@ L6 VCS 与评审      agent 不保存不提交；人审 diff；CI 回归
 - **Instructions**：`[/Script/ModelContextProtocol.ModelContextProtocolProjectSettings] Instructions=` 写在 `DefaultGame.ini`，每个客户端握手时都会收到。内容保持简短，详细规范放到项目 Skill。
 - **项目 Skills**：`<Project>/Skills/<name>/SKILL.md` 由编辑器通过 AgentSkillToolset 分发（`Engine/Extras/AgentTools/Skills/README.md`）。好处是规范跟着项目分支走，不依赖每个人的客户端配置。示例：`examples/McpLab/Skills/mcplab-conventions/SKILL.md`。
 - Python 的 restrictive mode（`Engine.Python.IsPythonInRestrictiveMode`，`PythonScriptPlugin.cpp:165-166`）目前标注为 work in progress，**暂时不要依赖它**。
-- Analytics：是否关闭（`ModelContextProtocol.EnableAnalytics=0`）由法务或安全团队决定，在 `DefaultEngine.ini` 的 `[ConsoleVariables]` 中统一设置。
+- Analytics：是否关闭（cvar `ModelContextProtocol.EnableAnalytics=0`）由法务或安全团队决定。一般可以在 `DefaultEngine.ini` 的 `[ConsoleVariables]` 中统一设置（UE 通用做法，**本树中未专门验证这个 cvar 能否这样设置**）。
 
 ### L4 Claude Code 组织策略（IT 下发）
 
@@ -61,6 +64,7 @@ L6 VCS 与评审      agent 不保存不提交；人审 diff；CI 回归
 - `allowedMcpServers` 写 `serverUrl: http://127.0.0.1:*/mcp`，`localhost` 也写一份（两者是否等价文档没说）。**不写端口通配就只匹配默认端口 80**。
 - `allowManagedMcpServersOnly: true`：用户不能自己扩大白名单。
 - `permissions.disableBypassPermissionsMode: "disable"`。
+- **stdio 服务器要另外写 `serverCommand`。** 名单里只有 `serverUrl` 条目时，stdio 服务器没有可匹配的条目，会被拦掉，包括 `unreal_mcp_proxy`（02 章第 5 步）和 `UnrealInsightsMCP`。需要的话加上精确的 argv，例如 `{"serverCommand": ["D:\\\\tools\\\\unreal_mcp_proxy.exe", "--mcp-json", "..."]}`。argv 必须逐项完全一致，所以 proxy 要安装到统一路径。
 - 注意：`managedMcpServers` **不接受** `http://`（包括 localhost），所以不能用它下发 UE 服务器；要用项目 `.mcp.json`，或者 `managed-mcp.json`（后者是排他控制，会禁掉用户自己的所有 MCP 服务器）。
 - 非交互运行（`claude -p`、Agent SDK）会**不经确认**直接加载 `.mcp.json`。CI 中用 `--strict-mcp-config --mcp-config <file>` 显式指定服务器。
 

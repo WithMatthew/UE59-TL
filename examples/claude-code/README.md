@@ -16,7 +16,8 @@
 1. Windows 上 hook 命令默认在 Git Bash 下执行，`$CLAUDE_PROJECT_DIR` 能否正确展开、`powershell.exe` 能否找到。
 2. MCP 工具名在 Claude Code 中的形式（是不是 `mcp__unreal-mcp__call_tool`，连字符是否保留）。
 3. 关掉 Tool Search 后，带 `.` 的工具名（`EditorToolset.ActorToolset.X`）在 Claude Code 里会被转成什么样。
-4. `allowedMcpServers` 的 `serverUrl` 通配符能否匹配 `http://127.0.0.1:8111/mcp`。
+4. `allowedMcpServers` 的 `serverUrl` 通配符能否匹配 `http://127.0.0.1:8111/mcp`；只有 `serverUrl` 条目时 stdio 服务器（proxy、UnrealInsightsMCP）会被拦，需要另加 `serverCommand`。
+5. `enabledMcpjsonServers` 的取值格式（这里假定是服务器名数组，文档未确认）。
 
 验证方法：`claude --debug`，以及 `/mcp`、`/permissions`、`/hooks`。
 

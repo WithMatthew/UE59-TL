@@ -9,3 +9,5 @@
 - [ ] Claude Code：工具名形式 `mcp__unreal-mcp__call_tool`；hook 在 Windows 下的执行 shell；`$CLAUDE_PROJECT_DIR` 展开
 - [ ] Claude Code：`allowedMcpServers` 的 `http://127.0.0.1:*/mcp` 能否匹配
 - [ ] proxy `install --mcp-json` 的行为
+- [ ] `Engine.ConsoleSubsystem` 和 `SourceControl.SourceControlHelpers` 在编辑器中是否可见、真实名字；McpLab 的 `BlockedNames` 能否把它们隐藏
+- [ ] McpLab 的 Output Log 是否出现 `McpLab: registered McpLabLevelTools`

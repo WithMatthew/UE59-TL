@@ -35,16 +35,23 @@ UnrealEditor.exe <McpLab.uproject> -ModelContextProtocolStartServer -ModelContex
 它调用引擎自带的 `Engine\Extras\AgentTools\mcp\mcp_smoke.py`（`wait` + `live`），依次执行 initialize → tools/list → 删除 session。
 在 Tool Search 开启（默认）的情况下，应当看到 4 个元工具：`list_toolsets / describe_toolsets / describe_tools / call_tool`。
 
-## 3. 在 Claude Code 中注册服务器
+## 3. 在 Claude Code 中注册服务器，并装上闸门
 
-**推荐**：在项目目录手动添加，不要用编辑器里的 “Generate Client Config”。
+**推荐**：把团队模板复制进项目，不要用编辑器里的 “Generate Client Config”。
 
 ```powershell
-cd D:\workspace\ue59-learning\examples\McpLab
-claude mcp add --transport http unreal-mcp http://127.0.0.1:8111/mcp --scope project
+cd D:\workspace\ue59-learning
+Copy-Item examples\claude-code\.mcp.json examples\McpLab\
+Copy-Item -Recurse examples\claude-code\.claude examples\McpLab\
 ```
 
-这会在 `McpLab/` 下生成 `.mcp.json`（模板见 `examples/claude-code/.mcp.json`）。
+复制进去的 `.mcp.json` 和 `.claude/` 已经加进本仓库的 `.gitignore`，以 `examples/claude-code/` 下的模板为准。
+`.mcp.json` 默认指向 `http://127.0.0.1:8111/mcp`，可以用环境变量 `UE_MCP_URL` 覆盖。
+
+> ⚠️ **不要对 `call_tool` 选择 “always allow”。** UE 默认开启 Tool Search，所有 toolset 工具都通过同一个 `call_tool` 调用，一次 “always allow” 就等于放行了全部工具。区分工具要靠 `.claude/hooks/ue-mcp-gate.ps1`（05 章 L5）。
+> McpLab 已经在 `Config/DefaultGame.ini` 里用 `BlockedNames` 隐藏了代码执行、Shell、文件系统、版本控制提交这几类工具（05 章 L2）。要采集“出厂默认”的工具清单作为基线，请另外建一个干净的模板项目。
+
+也可以不复制模板，直接执行 `claude mcp add --transport http unreal-mcp http://127.0.0.1:8111/mcp --scope project`。这条命令写出的 `.mcp.json` 位置未经验证，第 5 步的 proxy 依赖这个文件的路径，所以优先用复制的方式。
 
 **为什么不用 Generate Client Config？** 源码版引擎会把 `.mcp.json` 写到**引擎根目录** `D:\workspace\UnrealEngine\`（`ModelContextProtocolClientConfig.cpp:229-234`：非 Installed 引擎用 `FPaths::RootDir()`）。而 UE 仓库的 `.gitignore:81` 有 `!*.json`，这个文件会作为未跟踪文件出现在引擎仓库里，污染它。Launcher 安装版引擎才会写到项目目录。
 

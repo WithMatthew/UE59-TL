@@ -13,4 +13,5 @@ AgentSkillToolset (`ListSkills`, `GetSkills`) without any client-side setup.
 2. Say what you will change, then call one WRITE tool per logical change, so each is one undo step.
 3. Tag every actor you create with `agent`; the user reviews them with `find_actors_by_tag("agent")`.
 4. Do not save packages or touch source control; the user does that after review.
-5. Do not use `execute_python` (EXECUTE mode) unless the user asks for it in this conversation.
+5. Code execution, shell, file-system and source-control submit tools are blocked in this project
+   (`Config/DefaultGame.ini`). Do not try to work around that; ask the user instead.

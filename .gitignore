@@ -18,3 +18,7 @@ __pycache__/
 # Local agent / editor state
 .claude/settings.local.json
 logs/
+
+# Copied from examples/claude-code by the quickstart; the template is the source of truth
+examples/McpLab/.mcp.json
+examples/McpLab/.claude/

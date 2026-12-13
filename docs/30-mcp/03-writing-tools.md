@@ -33,7 +33,7 @@ def is_toolset_hidden(self, provider) -> bool:
 
 ## A2. C++ Toolset
 
-`Engine/Plugins/Experimental/ToolsetRegistry/Source/ToolsetRegistry/Public/ToolsetRegistry/ToolsetDefinition.h:19-32`：
+`Engine/Plugins/Experimental/ToolsetRegistry/Source/ToolsetRegistry/Public/ToolsetRegistry/ToolsetDefinition.h:19-32`（下面是**按接口写的示意代码，没有编译过**，以真实例子为准）：
 
 ```cpp
 // MyToolset.h   (Build.cs: PrivateDependencyModuleNames.Add("ToolsetRegistry"))

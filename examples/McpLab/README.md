@@ -8,7 +8,7 @@
 | `Plugins/McpLabToolset/` | **纯 Python 的 Toolset 插件**（没有 Source/，不需要编译） |
 | `.../mcplab_toolset/toolsets/level_tools.py` | 2 个 READ 工具 + 1 个 WRITE 工具；`ScopedEditorTransaction` 用于撤销；输出 UStruct 列表 |
 | `Config/DefaultEditorPerProjectUserSettings.ini` | 团队下发的 MCP 个人设置**默认值**（端口、自动启动、Tool Search） |
-| `Config/DefaultGame.ini` | 项目级 MCP Instructions（进 VCS，发给所有客户端） |
+| `Config/DefaultGame.ini` | 项目级 MCP Instructions（进 VCS，发给所有客户端），以及 ToolsetRegistry `BlockedNames` 兜底（隐藏代码执行、Shell、文件系统、版本控制提交类工具） |
 | `Skills/mcplab-conventions/SKILL.md` | 由编辑器通过 MCP 分发的项目 Skill |
 
 运行步骤：[docs/30-mcp/02-quickstart.md](../../docs/30-mcp/02-quickstart.md)。

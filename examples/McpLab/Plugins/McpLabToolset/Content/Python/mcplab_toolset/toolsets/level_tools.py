@@ -31,6 +31,14 @@ def _actor_subsystem() -> unreal.EditorActorSubsystem:
     return unreal.get_editor_subsystem(unreal.EditorActorSubsystem)
 
 
+def _class_count(class_name: str, count: int) -> McpLabClassCount:
+    # Same construction style as ToolsetRegistry's demo_toolset.py: default-construct, then assign.
+    entry = McpLabClassCount()
+    entry.class_name = class_name
+    entry.count = count
+    return entry
+
+
 @unreal.uclass()
 class McpLabLevelTools(unreal.ToolsetDefinition):
     """Inspect and make small, undoable edits to actors in the currently open editor level."""
@@ -54,7 +62,7 @@ class McpLabLevelTools(unreal.ToolsetDefinition):
                 continue
             counts[name] = counts.get(name, 0) + 1
         ordered = sorted(counts.items(), key=lambda kv: (-kv[1], kv[0]))
-        return [McpLabClassCount(class_name=k, count=v) for k, v in ordered]
+        return [_class_count(k, v) for k, v in ordered]
 
     @toolset_registry.tool_call(mode=unreal.ToolAccessMode.READ)
     @staticmethod

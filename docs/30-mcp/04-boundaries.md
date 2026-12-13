@@ -48,6 +48,11 @@
    - `AllToolsets` 默认启用，会把 `EditorToolset` 一起拉进来，其中的 `execute_python` 原文是“arbitrary, unsandboxed Python”（`EditorToolset/Content/Python/editor_toolset/toolsets/python_scripting.py:610-638`），模式为 EXECUTE。
    - `AllToolsets` 还会拉进 `ShellToolset`（`RunShellCommand` 通过 PowerShell 执行任意命令，`ShellToolset.h:114`）和 `FileSystemToolset`（“Absolute native paths are unrestricted”，`FileSystemToolset.h:143`；另有 `DownloadUrl`）。
    - 再叠加 `bAutoStartServer=True`。
+   - **引擎模块内置的 toolset，关插件也去不掉**（通过 `UE::Toolset::FToolsetRegistration` 注册）：
+     - `Engine.ConsoleSubsystem.RunConsoleCommand`（Execute，`Engine/Source/Runtime/Engine/Private/Console/ConsoleSubsystem.h`）：可以执行控制台命令 `py "..."`（Python 插件注册的 Exec 命令），**等同于任意 Python**。只拦 `execute_python` 封不住代码执行。
+     - `SourceControl.SourceControlHelpers`（`Engine/Source/Developer/SourceControl/Public/SourceControlHelpers.h:493` 起）：包括 `SubmitChangelist` / `SubmitChanges` / `Revert` / `DeleteBranch`（Execute）和 `Sync` / `CheckOut`（Write）。**agent 可以直接向 Perforce 提交**。
+     - 其他通过 `FToolsetRegistration` 注册的：`SkeletalMeshEditorSubsystem`、`WorldPartitionEditorModule`、`LogSubsystem` 等（`grep -rl FToolsetRegistration Engine/Source`）。
+   - 插件之间也会互相拉入：`MediaToolset` 依赖 `FileSystemToolset`，`AnimationAssistantToolset` 依赖 `EditorToolset`。所以只关 `AllToolsets` 并不够，**要在 L2 用名单兜底**（05 章）。
 3. **accessMode 只是标注，不做强制。** Registry 不按 Read/Write/Execute 拦截任何调用；MCP 只是把它转成 `readOnlyHint`。是否放行由**客户端**决定（例如 Claude Code 的权限规则）。
 4. **Tool Search 让客户端的权限粒度失效。** 所有 toolset 工具都通过同一个 `call_tool` 调用（01 章第 5 节）。
 5. **把 bind 地址改成 `any`、往 `AdditionalAllowedOrigins` 里加条目**都会扩大攻击面（`ModelContextProtocolSettings.h:73`）。
