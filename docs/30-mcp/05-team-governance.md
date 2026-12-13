@@ -72,6 +72,7 @@ L6 VCS 与评审      agent 不保存不提交；人审 diff；CI 回归
 
 模板：`examples/claude-code/.claude/`。
 - **gate**（PreToolUse，matcher 写 `mcp__unreal-mcp__.*`，注意 hook matcher 是正则，只写 `mcp__unreal-mcp` 匹配不到任何东西）：解析 `call_tool` 的 `toolset_name` + `tool_name`，按 `ue-mcp-policy.json` 返回 allow/ask/deny。**必须配 `"onFailure": "block"`**，否则 hook 崩溃时会放行。
+- **policy 回归测试**：`scripts/Test-McpPolicy.ps1` + `ue-mcp-policy.cases.json`，用 `list_toolsets` / `describe_toolsets` 拿到的**真实工具名**做用例。实测教训：C++ toolset 名是 `<Module>.<Class>`，按“toolset 名就是模块名”去写锚定正则，规则会悄无声息地失效（2026-12-13 第 1 课实测）。
 - **audit**（PostToolUse）：每次调用写一行 JSONL（用户、会话、工具、参数、耗时、截断后的结果）。团队级审计就把这个文件接进日志平台（Splunk/ELK 等）。
 - UE 侧可以作为补充：编辑器日志 `LogModelContextProtocol`、`ModelContextProtocol.DumpState`。UE 侧**没有**专门的审计日志（grep `audit` 无结果）。
 - 可追溯：约定 agent 创建的对象一律打 `agent` 标签（McpLab 示例），评审时一次查出来。

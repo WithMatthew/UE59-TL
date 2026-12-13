@@ -1,24 +1,24 @@
 {
-	"FileVersion": 3,
-	"EngineAssociation": "",
-	"Category": "",
-	"Description": "Minimal UE 5.9 project for learning MCP: a Python toolset plugin, no C++ to compile.",
-	"Plugins": [
-		{
-			"Name": "PythonScriptPlugin",
-			"Enabled": true
-		},
-		{
-			"Name": "ToolsetRegistry",
-			"Enabled": true
-		},
-		{
-			"Name": "ModelContextProtocol",
-			"Enabled": true
-		},
-		{
-			"Name": "McpLabToolset",
-			"Enabled": true
-		}
-	]
+  "FileVersion": 3,
+  "EngineAssociation": "{10F534CD-4741-61C3-A729-269F188A2F30}",
+  "Category": "",
+  "Description": "Minimal UE 5.9 project for learning MCP: a Python toolset plugin, no C++ to compile.",
+  "Plugins": [
+    {
+      "Name": "PythonScriptPlugin",
+      "Enabled": true
+    },
+    {
+      "Name": "ToolsetRegistry",
+      "Enabled": true
+    },
+    {
+      "Name": "ModelContextProtocol",
+      "Enabled": true
+    },
+    {
+      "Name": "McpLabToolset",
+      "Enabled": true
+    }
+  ]
 }

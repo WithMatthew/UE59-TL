@@ -3,12 +3,12 @@
 2026-12-13 第一次实测：编辑器在 01:56 启动，首次编译着色器后，MCP 在 02:14 起来。原始输出在 `logs/`（gitignore，不提交）。
 
 - [x] 编辑器默认是否自动启动 MCP：本次用了 `-ModelContextProtocolStartServer`，**未单独验证** Base ini 的自动启动 → 仍待验证（不带这个参数启动一次）
-- [x] `list_toolsets` 实际清单：**142 个 toolset**（McpLab 带 BlockedNames 的情况下）。CommonUIToolset **在列**（`UE59-DISABLED.md` 的说法有误）
+- [x] `list_toolsets` 实际清单：**118 个 toolset**（最初数成 142，是把描述里以 `- ` 开头的说明行也算进去了）（McpLab 带 BlockedNames 的情况下）。CommonUIToolset **在列**（`UE59-DISABLED.md` 的说法有误）
 - [x] **默认启用链属实**：McpLab 只启用了 4 个插件，日志却挂载了 AllToolsets、EditorToolset、ShellToolset、FileSystemToolset、MCPClientToolset、MediaToolset、AIAssistant
 - [x] McpLab toolset 加载成功，名字 = `mcplab_toolset.toolsets.level_tools.McpLabLevelTools`（和预测一致）
 - [x] 输出 schema：返回值包在 `{"returnValue": ...}` 里；`list[McpLabClassCount]` → 对象数组；`unreal.Vector` → `{x,y,z}`；docstring 的 Args 变成字段 description；`accessMode: read|write` + `readOnlyHint`
 - [x] `count_actors_by_class` 调用成功（默认关卡是开放世界：64 个 LandscapeStreamingProxy、64 个 WorldPartitionHLOD……）
-- [ ] `spawn_point_light` 能否 Undo（需要在编辑器里手动按 Ctrl+Z 确认）
+- [x] `spawn_point_light` 能 Undo：经 Claude Code 调用后，在编辑器里按 Ctrl+Z，灯消失了
 - [ ] `-ini:...:bEnableToolSearch=False` 能否在单次运行中关闭 Tool Search
 - [x] `BlockedNames` 生效：`python_scripting`、ShellToolset、FileSystemToolset、MCPClientToolset 整个从清单中消失；`Engine.ConsoleSubsystem` 只剩 Get/Search/SetCVar，`RunConsoleCommand` 被隐藏；`SourceControlHelpers` 的 Submit*/Revert*/Delete*/PushBranch/MergeBranch 被隐藏
 - [x] 决定（2026-12-13）：`Sync`、`CheckOut`、`SwitchBranch` 也加入拦截（三处：McpLab、团队 ini 片段、Claude Code policy）
@@ -16,7 +16,10 @@
 - [ ] 仍可见、待评估：`RestoreAsLatest`、`Resolve*`、`MoveFilesToChangelist`、`CreateBranch`、`RestoreBranch`
 - [x] 项目 Skill 通过 MCP 分发：`ToolsetRegistry.AgentSkillToolset.ListSkills` 返回 `/Skills/Project/mcplab-conventions`（共 34 个 skill 路径）
 - [x] 冒烟测试：`unreal-mcp 5.9.0-0`，协商出的协议是 2025-11-25，capabilities = resources + tools，4 个元工具
-- [ ] Claude Code：工具名形式 `mcp__unreal-mcp__call_tool`；hook 在 Windows 下的执行 shell；`$CLAUDE_PROJECT_DIR` 展开
+- [x] Claude Code：工具名是 `mcp__unreal-mcp__call_tool`（连字符保留）；PreToolUse 和 PostToolUse hook 在 Windows 下都正常执行（`$CLAUDE_PROJECT_DIR` 能展开，审计日志记下了全部 8 次调用）
+- [x] 写操作（spawn）按 policy 弹窗询问
+- [x] **发现 policy bug**：`^LiveCodingToolset\.CompileLiveCoding$` 没匹配上，因为 C++ toolset 名是 `<Module>.<Class>`（`LiveCodingToolset.LiveCodingToolset`）；`^PluginToolset\..*(Enable|Create)` 误伤了 `IsEnabled` 和 `ListEnabledPlugins`。已修复，并新增 `scripts/Test-McpPolicy.ps1`（25 个用例，全部用真实工具名）
+- [x] Claude Code 会把耗时的 MCP 调用放到后台执行（第一次调用 `list_toolsets` 就被放到后台）
 - [ ] Claude Code：`allowedMcpServers` 的 `http://127.0.0.1:*/mcp` 能否匹配
 - [ ] proxy `install --mcp-json` 的行为
 

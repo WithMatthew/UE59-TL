@@ -32,5 +32,13 @@ WinMain → LaunchWindowsStartup → GuardedMainWrapper → GuardedMain (Launch.
   - 编辑器在后台时会降频（Use Less CPU when in Background）。工具**执行期间**，ToolsetRegistry 会临时取消这个降频（`ToolsetRegistry.cpp:70-80`），但在调用之间的握手阶段，降频仍然生效（推断）。
   - 一个慢工具会直接让编辑器掉帧，所以工具要短、要异步。
 
+### Part 3：Claude Code 驱动编辑器
+- 发现类元工具：自动批准；`count_actors_by_class`：policy 放行；`spawn_point_light`：弹窗询问，批准后在编辑器里按 Ctrl+Z 能撤销。
+- 审计日志 `%LOCALAPPDATA%\ue-mcp-audit\audit.jsonl` 记下了全部调用（工具全名、耗时 100–255 ms）。
+- **教训**：deny 规则 `^LiveCodingToolset\.CompileLiveCoding$` 没生效，因为 C++ toolset 名是 `<Module>.<Class>` → 工具全名是 `LiveCodingToolset.LiveCodingToolset.CompileLiveCoding`。调用落到 ask 规则，只要人点了允许就会执行。
+  - 名字启发式的策略很容易写错：**policy 必须用真实工具名做回归测试**（`scripts/Test-McpPolicy.ps1`）。
+  - 也印证了 05 章的结论：真正的边界在引擎侧的 `BlockedNames`，客户端闸门只是治理层。
+- 计数陷阱：`list_toolsets` 实际是 118 个 toolset，我最初数成 142（把描述里以 `- ` 开头的说明行也算进去了）。
+
 ### 我的疑问
 - （待记录）
