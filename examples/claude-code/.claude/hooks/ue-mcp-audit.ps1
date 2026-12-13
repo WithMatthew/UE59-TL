@@ -15,6 +15,7 @@ try {
         user        = $env:USERNAME
         host        = $env:COMPUTERNAME
         session     = $event.session_id
+        tool_use_id = $event.tool_use_id
         cwd         = $event.cwd
         mcp_tool    = $event.tool_name
         toolset     = $event.tool_input.toolset_name

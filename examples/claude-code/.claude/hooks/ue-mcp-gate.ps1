@@ -13,7 +13,31 @@ $ErrorActionPreference = 'Stop'
 $policyPath = Join-Path $PSScriptRoot 'ue-mcp-policy.json'
 $serverPrefix = 'mcp__unreal-mcp__'
 
+# Every decision is appended to %LOCALAPPDATA%\ue-mcp-audit\decisions.jsonl, because the PostToolUse
+# audit log cannot tell an auto-allow from a human-approved ask (lesson 2). Join the two files on
+# tool_use_id with scripts/Show-McpDecisions.ps1. Set UE_MCP_GATE_NOLOG=1 to skip (policy tests).
+function Write-DecisionLog([string] $decision, [string] $reason) {
+    if ($env:UE_MCP_GATE_NOLOG -eq '1' -or -not $script:event) { return }
+    try {
+        $dir = Join-Path $env:LOCALAPPDATA 'ue-mcp-audit'
+        New-Item -ItemType Directory -Force $dir | Out-Null
+        $record = [ordered]@{
+            ts          = (Get-Date).ToUniversalTime().ToString('o')
+            session     = $script:event.session_id
+            tool_use_id = $script:event.tool_use_id
+            mcp_tool    = $script:event.tool_name
+            full        = $script:full
+            decision    = $decision
+            reason      = $reason
+        }
+        ($record | ConvertTo-Json -Compress) | Add-Content -Path (Join-Path $dir 'decisions.jsonl') -Encoding utf8
+    } catch {
+        # Logging must never change the decision.
+    }
+}
+
 function Write-Decision([string] $decision, [string] $reason) {
+    Write-DecisionLog $decision $reason
     @{ hookSpecificOutput = @{
         hookEventName            = 'PreToolUse'
         permissionDecision       = $decision
@@ -22,6 +46,7 @@ function Write-Decision([string] $decision, [string] $reason) {
     exit 0
 }
 
+$script:full = $null
 $event = [Console]::In.ReadToEnd() | ConvertFrom-Json
 $mcpTool = [string] $event.tool_name
 if (-not $mcpTool.StartsWith($serverPrefix)) { exit 0 }   # not ours: no opinion
@@ -29,6 +54,7 @@ $short = $mcpTool.Substring($serverPrefix.Length)
 
 # Discovery meta-tools are read-only.
 if ($short -in @('list_toolsets', 'describe_toolsets', 'describe_tools')) {
+    $full = $short
     Write-Decision 'allow' "UE MCP discovery tool '$short'"
 }
 

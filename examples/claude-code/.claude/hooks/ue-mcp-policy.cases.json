@@ -23,5 +23,15 @@
   ["LiveCodingToolset.LiveCodingToolset", "IsLiveCodingReady", "ask"],
   ["mcplab_toolset.toolsets.level_tools.McpLabLevelTools", "count_actors_by_class", "allow"],
   ["mcplab_toolset.toolsets.level_tools.McpLabLevelTools", "find_actors_by_tag", "allow"],
-  ["mcplab_toolset.toolsets.level_tools.McpLabLevelTools", "spawn_point_light", "ask"]
+  ["mcplab_toolset.toolsets.level_tools.McpLabLevelTools", "spawn_point_light", "ask"],
+  ["InputToolset.InputToolset", "ApplyInput", "ask"],
+  ["InputToolset.InputToolset", "IsInputApplied", "ask"],
+  ["Engine.LogSubsystem", "GetLogEntries", "allow"],
+  ["Engine.LogSubsystem", "SetVerbosity", "ask"],
+  ["AnimationAssistantToolset.SequencerDirectorToolset", "GetOrCreateDirectorBlueprint", "ask"],
+  ["EditorToolset.ObjectToolset", "GetPropertySchema", "allow"],
+  ["EditorToolset.ObjectToolset", "SetProperties", "ask"],
+  ["BlueprintToolsets.BlueprintToolset", "Create", "ask"],
+  ["BlueprintToolsets.BlueprintToolset", "FindNodeReferences", "allow"],
+  ["EditorToolset.AssetToolset", "SaveAsset", "ask"]
 ]

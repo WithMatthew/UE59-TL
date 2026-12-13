@@ -11,7 +11,7 @@
     "LiveCodingToolset\\.CompileLiveCoding$"
   ],
   "allow": [
-    "\\.(Get|List|Find|Describe|Query|Read|Search)[A-Za-z]*$",
+    "\\.(Get|List|Find|Describe|Query|Read|Search)(?!OrCreate|OrAdd|AndSet)[A-Za-z]*$",
     "\\.(get|list|find|describe|query|read|search|count)_[a-z_]*$"
   ],
   "ask": [
