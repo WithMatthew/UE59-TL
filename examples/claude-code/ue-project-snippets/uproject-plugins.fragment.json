@@ -1,0 +1,15 @@
+{
+	"$comment": "Fragment of a .uproject: turn off the AllToolsets aggregator and opt in toolsets one by one. Disable AllToolsets first; disabling a dependency it requires while it stays enabled is a conflict.",
+	"Plugins": [
+		{ "Name": "AllToolsets", "Enabled": false },
+		{ "Name": "ToolsetRegistry", "Enabled": true },
+		{ "Name": "ModelContextProtocol", "Enabled": true },
+		{ "Name": "EditorToolset", "Enabled": true },
+		{ "Name": "BlueprintToolsets", "Enabled": true },
+		{ "Name": "GameplayTagsToolset", "Enabled": true },
+		{ "Name": "AutomationTestToolset", "Enabled": true },
+		{ "Name": "ShellToolset", "Enabled": false },
+		{ "Name": "FileSystemToolset", "Enabled": false },
+		{ "Name": "MCPClientToolset", "Enabled": false }
+	]
+}

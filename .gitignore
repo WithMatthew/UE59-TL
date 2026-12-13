@@ -1,0 +1,20 @@
+# Unreal generated folders (any depth)
+Binaries/
+Intermediate/
+Saved/
+DerivedDataCache/
+.vs/
+.idea/
+*.sln
+*.VC.db
+*.opensdf
+*.sdf
+*.suo
+
+# Python
+__pycache__/
+*.pyc
+
+# Local agent / editor state
+.claude/settings.local.json
+logs/

@@ -1,0 +1,20 @@
+{
+  "$comment": "Team policy for the UE editor MCP server. Patterns are .NET regexes, case-insensitive, matched against the full tool name: '<toolset>.<tool>' for toolset tools (Python toolsets use '<python.module.path>.<Class>' as toolset name), or the bare name for top-level MCP tools. First match wins: deny, then allow, then ask; anything unmatched gets 'default'.",
+  "deny": [
+    "python_scripting\\.PythonScriptingTools\\.execute_python$",
+    "^ShellToolset\\.",
+    "^FileSystemToolset\\.",
+    "\\.DownloadUrl$",
+    "^PluginToolset\\..*(Enable|Create)",
+    "^LiveCodingToolset\\.CompileLiveCoding$"
+  ],
+  "allow": [
+    "\\.(Get|List|Find|Describe|Query|Read|Search)[A-Za-z]*$",
+    "\\.(get|list|find|describe|query|read|search|count)_[a-z_]*$"
+  ],
+  "ask": [
+    "\\.(Save|Delete|Remove|Rename|Move|Compile|Run|Execute|Submit|Checkout)",
+    "\\.(save|delete|remove|rename|move|compile|run|execute)_"
+  ],
+  "default": "ask"
+}

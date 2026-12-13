@@ -1,0 +1,25 @@
+{
+  "allowedMcpServers": [
+    { "serverUrl": "http://127.0.0.1:*/mcp" },
+    { "serverUrl": "http://localhost:*/mcp" }
+  ],
+  "allowManagedMcpServersOnly": true,
+  "permissions": {
+    "disableBypassPermissionsMode": "disable"
+  },
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "mcp__unreal-mcp__.*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "powershell.exe -NoProfile -ExecutionPolicy Bypass -File \"C:/Program Files/ClaudeCode/hooks/ue-mcp-gate.ps1\"",
+            "timeout": 10,
+            "onFailure": "block"
+          }
+        ]
+      }
+    ]
+  }
+}

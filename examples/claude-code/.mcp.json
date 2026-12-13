@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "unreal-mcp": {
+      "type": "http",
+      "url": "${UE_MCP_URL:-http://127.0.0.1:8111/mcp}"
+    }
+  }
+}
